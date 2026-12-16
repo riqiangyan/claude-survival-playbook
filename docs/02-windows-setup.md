@@ -53,6 +53,7 @@
   * **`Preferred languages`（首选语言）**：装好 `English (United States)` 并**拖到第 1 位**；`简体中文` 留在第 2 位，中文输入法照常打字
   * **`Windows display language`（显示语言）** 和 **`Regional format`（区域格式）**：都切到 `English (United States)`
 * 注销重新登录就生效了，Claude 客户端再打开会自动切到 `en-US`。
+* **Windows 11 家庭中文版（单语言版）提示**：国内大部分品牌笔记本出厂预装的是「家庭中文版」，微软锁定了单语言限制，无法直接切换为英文显示语言。如果你想在主力机切换英文系统，可以在电商平台（如淘宝）购买 **Windows 11 专业版激活码**，在 `设置 → 系统 → 激活 → 更改产品密钥` 中输入即可无损升级到专业版（不丢数据）并解锁英文语言包；如果不想升级专业版，可以直接看文末的虚拟机方案。
 * **别去动**「非 Unicode 程序的语言 (`SystemLocale`)」，留着 `zh-CN` 不然国内老软件容易乱码。
 
 ### 5. 电脑名字去掉中文
@@ -154,7 +155,7 @@ python .\scripts\harden-browser-webrtc.py
 
 ## 六、不想改主力机语言和时区？用 Hyper-V 虚拟机分支
 
-如果你因为工作软件原因不想把主力 Windows 改成英文或美西时区，可以在本机开一台英文版 Windows 10/11 的 Hyper-V 虚拟机，**而且虚拟机里面完全不用装 Clash**：
+如果你因为工作软件原因不想把主力 Windows 改成英文或美西时区，可以在本机开一台英文版 Windows 10/11 的虚拟机（专业版直接用自带 Hyper-V；家庭中文版可用免费版 VMware Workstation 或 VirtualBox），**而且虚拟机里面完全不用装 Clash**：
 1. 宿主机正常开着 **Clash Verge TUN + Strict Route**，并关掉宿主机物理网卡 IPv6；
 2. Hyper-V 虚拟机走默认 `Default Switch`（NAT），流量出宿主机时会自动被宿主机 TUN 接管；
 3. 虚拟机里面只需做 3 件事：取消勾选虚拟网卡的 IPv6、系统对齐美西时区和英文美国地区、在浏览器打开 `browserleaks.com/ip`、`/webrtc`、`/dns` 和 `whoer.net` 确认全绿 0 泄露。
