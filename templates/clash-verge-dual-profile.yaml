@@ -1,0 +1,76 @@
+# Clash Verge (Mihomo) 同 IP 双协议防泄露模板
+# 使用前请将所有 <YOUR_*> 占位符替换为你自己 VPS 的真实参数，切勿提交到公开仓库！
+#
+# 配套 Clash Verge 必开选项：
+#   1. 服务模式（Service Mode）已安装并运行
+#   2. TUN 模式（虚拟网卡模式）：开启
+#   3. TUN -> Strict Route（严格路由）：务必开启（防 Windows SMHNR DNS 泄露）
+#   4. 物理网卡（WLAN / Ethernet）：取消勾选 IPv6
+
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+unified-delay: true
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+
+tun:
+  enable: true
+  stack: gvisor
+  device: Meta
+  auto-route: true
+  auto-detect-interface: true
+  strict-route: true
+  dns-hijack:
+    - any:53
+
+proxies:
+  # 通道 1：校园网 / 封 TCP 网络主力（UDP 443）
+  - name: US-LA-Hysteria2-UDP
+    type: hysteria2
+    server: <YOUR_VPS_IP>
+    port: 443
+    password: "<YOUR_HYSTERIA2_PASSWORD>"
+    sni: www.bing.com
+    skip-cert-verify: true
+    udp: true
+    up: "50 Mbps"
+    down: "200 Mbps"
+
+  # 通道 2：普通网络 / 手机热点备用（TCP 443，与上面共享同一颗纯净 IPv4）
+  - name: US-LA-VLESS-TCP-Reality
+    type: vless
+    server: <YOUR_VPS_IP>
+    port: 443
+    uuid: "<YOUR_VLESS_UUID>"
+    network: tcp
+    tls: true
+    udp: true
+    flow: xtls-rprx-vision
+    servername: addons.mozilla.org
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "<YOUR_REALITY_PUBLIC_KEY>"
+      short-id: "<YOUR_REALITY_SHORT_ID>"
+      support-x25519mlkem768: true
+
+proxy-groups:
+  - name: PROXY
+    type: select
+    proxies:
+      - US-LA-Hysteria2-UDP
+      - US-LA-VLESS-TCP-Reality
+
+# 极简零泄露规则：仅局域网私网段直连，其余全部走独享代理节点（不含 DIRECT 选项防手滑误切）
+rules:
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - MATCH,PROXY

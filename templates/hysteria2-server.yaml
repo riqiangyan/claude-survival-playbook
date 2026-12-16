@@ -1,0 +1,38 @@
+# Hysteria 2 服务端脱敏模板 -> 部署路径：/etc/hysteria/config.yaml
+# 特点：监听 443/udp（可与 VLESS-TCP-Reality 443/tcp 共存）、严格纯 IPv4 出口、反向代理伪装、私网 ACL 拦截
+
+listen: 0.0.0.0:443
+
+tls:
+  cert: /etc/hysteria/server.crt
+  key: /etc/hysteria/server.key
+
+auth:
+  type: password
+  password: "<YOUR_HYSTERIA2_PASSWORD>"
+
+# 伪装成正常 HTTPS 站点（主动探测回落）
+masquerade:
+  type: proxy
+  proxy:
+    url: https://www.bing.com/
+    rewriteHost: true
+
+# 关键：出站严格锁定纯 IPv4（mode: 4），杜绝服务端 IPv6 泄露
+outbounds:
+  - name: direct_v4
+    type: direct
+    direct:
+      mode: 4
+
+# 拒绝通过代理探测 VPS 本地与私网段，提升安全性
+acl:
+  inline:
+    - reject(10.0.0.0/8)
+    - reject(127.0.0.0/8)
+    - reject(169.254.0.0/16)
+    - reject(172.16.0.0/12)
+    - reject(192.168.0.0/16)
+    - reject(::1/128)
+    - reject(fc00::/7)
+    - direct_v4(all)
