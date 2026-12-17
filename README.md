@@ -47,6 +47,11 @@
 
 ## 三、整体架构
 
+![Claude Survival Playbook 全链路零泄露架构图](assets/architecture.png)
+
+<details>
+<summary>展开查看纯文本 Mermaid 架构图（方便 AI Agent 直接解析）</summary>
+
 ```mermaid
 flowchart LR
     subgraph Client["多端设备（固定同一账号 + 同一独享 IPv4）"]
@@ -75,6 +80,8 @@ flowchart LR
     U --> VPS
     VPS --> OUT
 ```
+
+</details>
 
 ---
 
